@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { citations } from '@/mocks/citations'
-import { answerRuns, answerText, formatDate } from './answer'
+import { formatDate } from '@/shared/lib/format-date'
+import { answerRuns, answerText } from './answer'
 
 const a = citations['lex-2876352/main/st-26']
 const b = citations['lex-2876352/main/st-300']

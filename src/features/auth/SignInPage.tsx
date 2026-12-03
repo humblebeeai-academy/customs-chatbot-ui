@@ -1,8 +1,17 @@
 import { Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
+import { type LegalDoc, legalPath } from '@/features/legal'
+import { richText } from '@/shared/lib/rich-text'
 import { Brand } from '@/shared/ui/brand'
 import { EmailSignIn } from './components/EmailSignIn'
 import { GoogleButton } from './components/GoogleButton'
+
+const legalLink = (doc: LegalDoc) => (text: string) => (
+  <Link to={legalPath(doc)} className="text-foreground underline underline-offset-4">
+    {text}
+  </Link>
+)
 
 /** Landing and sign-in in one screen: what it does on the left, how to get in on the right. */
 export function SignInPage() {
@@ -25,7 +34,12 @@ export function SignInPage() {
             ))}
           </ul>
         </div>
-        <p className="text-muted-foreground max-w-lg text-xs">{t('app.disclaimer')}</p>
+        <p className="text-muted-foreground max-w-lg text-xs">
+          {t('app.disclaimer')}{' '}
+          <Link to={legalPath('disclaimer')} className="text-foreground underline underline-offset-4">
+            {t('app.disclaimerMore')}
+          </Link>
+        </p>
       </section>
       <section className="flex items-center justify-center p-6 sm:p-10">
         <div className="w-full max-w-sm">
@@ -40,7 +54,9 @@ export function SignInPage() {
             </div>
             <EmailSignIn />
           </div>
-          <p className="text-muted-foreground mt-8 text-xs text-pretty">{t('auth.terms')}</p>
+          <p className="text-muted-foreground mt-8 text-xs text-pretty">
+            {richText(t('auth.terms'), { terms: legalLink('terms'), privacy: legalLink('privacy') })}
+          </p>
         </div>
       </section>
     </main>

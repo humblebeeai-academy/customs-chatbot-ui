@@ -39,3 +39,24 @@ export function resetDb(signedIn = true) {
   db.messages.clear()
   if (signedIn) signIn()
 }
+
+const CHATS_KEY = 'mock-chats'
+
+/** Browser only: keep chats across reloads so history can be tried by hand. */
+export function saveChats() {
+  sessionStorage.setItem(
+    CHATS_KEY,
+    JSON.stringify({ conversations: [...db.conversations], messages: [...db.messages] }),
+  )
+}
+
+export function loadChats() {
+  const raw = sessionStorage.getItem(CHATS_KEY)
+  if (!raw) return
+  const saved = JSON.parse(raw) as {
+    conversations: [string, Conversation][]
+    messages: [string, Message[]][]
+  }
+  saved.conversations.forEach(([id, c]) => db.conversations.set(id, c))
+  saved.messages.forEach(([id, m]) => db.messages.set(id, m))
+}

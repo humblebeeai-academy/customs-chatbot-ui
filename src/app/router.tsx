@@ -1,22 +1,24 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
-import { PublicOnly, RequireAuth, RequireKey } from '@/features/auth'
-import { AppLayout } from './layout/AppLayout'
-import { NotFoundPage } from './pages/NotFoundPage'
+import { PublicOnly, RequireAuth, RequireKey, SignInPage } from '@/features/auth'
+import { LEGAL_DOCS, legalPath, loadLegalPage } from '@/features/legal'
 import { RouteErrorPage } from './pages/RouteErrorPage'
 
+// Route-level splitting: the sign-in page loads only the shell, not the chat UI.
 const chat = () => import('@/features/chat').then((m) => ({ Component: m.ChatPage }))
 
 export const routes: RouteObject[] = [
   {
     errorElement: <RouteErrorPage />,
     children: [
+      // public for everyone, signed in or not
+      ...LEGAL_DOCS.map((doc) => ({
+        path: legalPath(doc),
+        lazy: () => loadLegalPage().then(({ LegalPage }) => ({ element: <LegalPage doc={doc} /> })),
+      })),
       {
         element: <PublicOnly />,
         children: [
-          {
-            path: 'sign-in',
-            lazy: () => import('@/features/auth/SignInPage').then((m) => ({ Component: m.SignInPage })),
-          },
+          { path: 'sign-in', element: <SignInPage /> }, // in the entry chunk: it is the first screen for new users
         ],
       },
       {
@@ -28,7 +30,7 @@ export const routes: RouteObject[] = [
           },
           {
             path: '/',
-            element: <AppLayout />,
+            lazy: () => import('./layout/AppLayout').then((m) => ({ Component: m.AppLayout })),
             children: [
               {
                 element: <RequireKey />,
@@ -41,7 +43,10 @@ export const routes: RouteObject[] = [
                 path: 'settings',
                 lazy: () => import('@/features/settings').then((m) => ({ Component: m.SettingsPage })),
               },
-              { path: '*', element: <NotFoundPage /> },
+              {
+                path: '*',
+                lazy: () => import('./pages/NotFoundPage').then((m) => ({ Component: m.NotFoundPage })),
+              },
             ],
           },
         ],

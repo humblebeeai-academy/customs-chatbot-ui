@@ -11,10 +11,12 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/shared/ui/sheet'
-import { citationText, formatDate } from '../answer'
+import { formatDate } from '@/shared/lib/format-date'
+import { citationText } from '../answer'
 import { useCopy } from '../use-copy'
 
-export type SourceState = { citation: Citation; n: number }
+/** `trigger` gets focus back when the panel closes, since the panel is opened without a Radix trigger. */
+export type SourceState = { citation: Citation; n: number; trigger: HTMLElement | null }
 
 /** Full пункт text beside the chat; a modal sheet so focus is trapped and Escape closes it. Full width on phones. */
 export function SourcePanel({
@@ -36,6 +38,10 @@ export function SourcePanel({
       <SheetContent
         side="right"
         aria-label={t('source.panelLabel')}
+        onCloseAutoFocus={(e) => {
+          e.preventDefault()
+          source.trigger?.focus()
+        }}
         className="gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-lg"
       >
         <SheetHeader className="gap-2 border-b p-5 pr-12">

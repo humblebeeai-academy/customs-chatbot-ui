@@ -1,5 +1,5 @@
 import { Copy, ThumbsDown, ThumbsUp } from 'lucide-react'
-import { useState } from 'react'
+import { type Ref, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Message } from '@/shared/api'
 import { cn } from '@/shared/lib/utils'
@@ -15,7 +15,9 @@ function IconAction({
   pressed,
   onClick,
   children,
+  ref,
 }: {
+  ref?: Ref<HTMLButtonElement>
   label: string
   pressed?: boolean
   onClick: () => void
@@ -27,6 +29,7 @@ function IconAction({
         <Button
           variant="ghost"
           size="icon-sm"
+          ref={ref}
           aria-label={label}
           aria-pressed={pressed}
           onClick={onClick}
@@ -46,6 +49,7 @@ export function MessageActions({ message, conversationId }: { message: Message; 
   const copy = useCopy()
   const feedback = useFeedback(conversationId)
   const [commentOpen, setCommentOpen] = useState(false)
+  const downRef = useRef<HTMLButtonElement>(null)
   const rate = (rating: 'up' | 'down', comment?: string) =>
     feedback.mutate({ messageId: message.id, rating, comment })
 
@@ -62,6 +66,7 @@ export function MessageActions({ message, conversationId }: { message: Message; 
         <ThumbsUp aria-hidden />
       </IconAction>
       <IconAction
+        ref={downRef}
         label={t('chat.feedback.down')}
         pressed={message.feedback === 'down'}
         onClick={() => setCommentOpen(true)}
@@ -69,6 +74,7 @@ export function MessageActions({ message, conversationId }: { message: Message; 
         <ThumbsDown aria-hidden />
       </IconAction>
       <FeedbackDialog
+        returnFocus={downRef}
         open={commentOpen}
         onOpenChange={setCommentOpen}
         onSubmit={(comment) => {

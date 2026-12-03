@@ -2,6 +2,8 @@ import { MessageSquarePlus, Settings } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink } from 'react-router'
 import { useUser } from '@/features/auth'
+import { ConversationList } from '@/features/history'
+import { LegalLinks } from '@/features/legal'
 import { cn } from '@/shared/lib/utils'
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar'
 import { Brand } from '@/shared/ui/brand'
@@ -19,14 +21,13 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           {t('nav.newChat')}
         </Link>
       </Button>
-      <nav aria-label={t('nav.history')} className="min-h-0 flex-1">
-        <h2 className="text-muted-foreground px-2 pb-2 text-xs font-medium">{t('nav.history')}</h2>
-        <p className="text-muted-foreground px-2 text-sm">{t('nav.historyEmpty')}</p>
+      <nav aria-label={t('nav.history')} className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
+        <h2 className="sr-only">{t('nav.history')}</h2>
+        <ConversationList onNavigate={onNavigate} />
       </nav>
       <NavLink
         to="/settings"
         onClick={onNavigate}
-        aria-label={`${t('nav.settings')}. ${t('nav.account', { email: me.email })}`}
         className={({ isActive }) =>
           cn(
             'hover:bg-muted focus-visible:ring-ring/50 flex min-h-11 items-center gap-2.5 rounded-lg px-2 text-sm transition-colors outline-none focus-visible:ring-3',
@@ -38,9 +39,13 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           {me.avatar_url && <AvatarImage src={me.avatar_url} alt="" />}
           <AvatarFallback className="text-xs">{(me.name ?? me.email).charAt(0).toUpperCase()}</AvatarFallback>
         </Avatar>
-        <span className="min-w-0 flex-1 truncate">{me.name ?? me.email}</span>
+        <span className="min-w-0 flex-1 truncate">
+          {me.name ?? me.email}
+          <span className="sr-only">, {t('nav.settings')}</span>
+        </span>
         <Settings aria-hidden className="text-muted-foreground size-4" />
       </NavLink>
+      <LegalLinks className="px-2" />
     </div>
   )
 }

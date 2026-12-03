@@ -22,13 +22,6 @@ export function answerRuns(message: Pick<Message, 'sentences' | 'citations'>): A
   return runs
 }
 
-const dateFormat = new Intl.DateTimeFormat('ru-RU', { timeZone: 'UTC' })
-
-/** "2016-04-22" -> "22.04.2016"; the date has no time zone, so format it as UTC. */
-export function formatDate(isoDate: string): string {
-  return dateFormat.format(new Date(isoDate))
-}
-
 /** Plain-text quote of a пункт for pasting into a document. */
 export function citationText(c: Citation): string {
   return [c.act_title, c.path, c.text, c.source_url].join('\n\n')

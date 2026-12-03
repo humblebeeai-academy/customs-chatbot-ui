@@ -44,15 +44,15 @@ Links: [PRD](PRD.md). Ticket IDs are stable; never reuse one.
 
 ## M4 History and polish
 
-| ID    | Ticket               | Acceptance                                                                    | Status |
-| ----- | -------------------- | ----------------------------------------------------------------------------- | ------ |
-| UI-30 | Conversation sidebar | List by last update, new chat, open, rename inline, delete with confirm       | todo   |
-| UI-31 | Conversation page    | Loads history; citations clickable in old messages; URL `/c/:id`              | todo   |
-| UI-32 | i18n                 | ru only in v1; every UI string in locale files so uz can be added later       | todo   |
-| UI-33 | Theme                | Light, dark, system; no flash on load                                         | todo   |
-| UI-34 | Accessibility pass   | axe clean on all pages; keyboard-only run of every flow in Playwright         | todo   |
-| UI-35 | Performance pass     | Route splitting; chat route under 200 KB gzip; Lighthouse report before/after | todo   |
-| UI-36 | Legal pages          | Disclaimer, privacy policy, terms; footer links                               | todo   |
+| ID    | Ticket               | Acceptance                                                                                      | Status |
+| ----- | -------------------- | ----------------------------------------------------------------------------------------------- | ------ |
+| UI-30 | Conversation sidebar | List by last update, new chat, open, rename inline, delete with confirm                         | done   |
+| UI-31 | Conversation page    | Loads history; citations clickable in old messages; URL `/c/:id`                                | done   |
+| UI-32 | i18n                 | ru only in v1; every UI string in locale files so uz can be added later                         | done   |
+| UI-33 | Theme                | Light, dark, system; no flash on load                                                           | done   |
+| UI-34 | Accessibility pass   | axe clean on all pages; keyboard-only run of every flow in Playwright                           | done   |
+| UI-35 | Performance pass     | Route splitting; chat route under 200 KB gzip; Lighthouse report before/after ([PERF](PERF.md)) | done   |
+| UI-36 | Legal pages          | Disclaimer, privacy policy, terms; footer links                                                 | done   |
 
 ## M5 Backend v1 (in customs-rag repo)
 

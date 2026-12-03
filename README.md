@@ -27,13 +27,13 @@ src/
   main.tsx            entry
   app/                providers, router, layout shell, global styles
   features/<name>/    one folder per feature: components, hooks, api calls, tests
-                      chat, citations, conversations, auth, settings
+                      auth, chat, history, key, legal, settings
   shared/
     ui/               shadcn/ui components (owned code, edit freely)
     api/              typed client, error mapping, generated schema
     lib/              small pure helpers
     hooks/            generic hooks
-    i18n/             translation setup and locale files (ru)
+    i18n/             translation setup and locale files (ru; add uz.ts + a switcher for Uzbek)
     config/           env access, constants
   mocks/              MSW handlers and fixtures
   test/               test setup

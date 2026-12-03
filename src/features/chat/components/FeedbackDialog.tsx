@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { type RefObject, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/shared/ui/button'
 import {
@@ -17,7 +17,9 @@ export function FeedbackDialog({
   open,
   onOpenChange,
   onSubmit,
+  returnFocus,
 }: {
+  returnFocus: RefObject<HTMLButtonElement | null>
   open: boolean
   onOpenChange: (open: boolean) => void
   onSubmit: (comment: string) => void
@@ -27,7 +29,12 @@ export function FeedbackDialog({
   const fieldId = useId()
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent
+        onCloseAutoFocus={(e) => {
+          e.preventDefault()
+          returnFocus.current?.focus()
+        }}
+      >
         <form
           className="grid gap-4"
           onSubmit={(e) => {

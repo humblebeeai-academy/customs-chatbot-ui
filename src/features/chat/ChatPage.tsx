@@ -1,14 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router'
-import { type AskInput, useAsk, useMessages } from './api'
-import { AskError } from './components/AskError'
+import { useConversations, useCreateConversation } from '@/features/history'
+import { useAsk, useMessages } from './api'
+import { ChatThread } from './components/ChatThread'
 import { MessageInput } from './components/MessageInput'
-import { MessageItem, UserMessage } from './components/MessageItem'
-import { PendingReply } from './components/PendingReply'
-import { useDraft } from './use-draft'
 import { SourcePanel, type SourceState } from './components/SourcePanel'
 import { Welcome } from './components/Welcome'
+import { useDraft } from './use-draft'
 
 export function ChatPage() {
   const { t } = useTranslation()
@@ -16,71 +15,67 @@ export function ChatPage() {
   const navigate = useNavigate()
   const { draft, setDraft, markSending, markSettled } = useDraft()
   const messages = useMessages(conversationId)
-  const ask = useAsk((id) => navigate(`/c/${id}`))
-  const endRef = useRef<HTMLDivElement>(null)
+  const title = useConversations().data?.find((c) => c.id === conversationId)?.title
+  const create = useCreateConversation()
+  const ask = useAsk()
   const [source, setSource] = useState<SourceState | null>(null)
   const [sourceOpen, setSourceOpen] = useState(false)
-  const openSource = (citation: SourceState['citation'], n: number) => {
-    setSource({ citation, n })
-    setSourceOpen(true)
-  }
 
+  // A mutation outlives the route: show its pending or error state only in the conversation it belongs to.
+  const here = ask.variables?.conversationId === conversationId
+  const pending = (ask.isPending && here) || create.isPending
+  const error = ask.isError && here ? ask.error : create.isError && !conversationId ? create.error : null
   const list = messages.data ?? []
-  const pending = ask.isPending ? ask.variables : undefined
-  const empty = list.length === 0 && !pending && !ask.isError
-  const awaitingClarification = list.at(-1)?.status === 'clarification_needed'
+  const empty = !conversationId && !pending && !error
 
-  /* oxlint-disable react/exhaustive-effect-dependencies -- scroll to the newest message when the list or pending state changes */
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ block: 'end' })
-  }, [list.length, pending])
-  /* oxlint-enable react/exhaustive-effect-dependencies */
-
-  function send(input: AskInput) {
-    markSending(input.question)
-    ask.mutate(input, {
-      onSettled: markSettled,
-      onError: () => setDraft((current) => current || input.question),
-    })
+  async function send(question: string) {
+    markSending(question)
+    const restore = () => setDraft((current) => current || question)
+    let id = conversationId
+    if (!id) {
+      const created = await create.mutateAsync().catch(() => null)
+      if (!created) {
+        markSettled()
+        restore()
+        return
+      }
+      id = created.id
+      void navigate(`/c/${id}`)
+    }
+    ask.mutate({ conversationId: id, question }, { onSettled: markSettled, onError: restore })
   }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      <title>{title ? `${title} · ${t('app.name')}` : t('app.name')}</title>
       <div className="min-h-0 flex-1 overflow-y-auto">
         {empty ? (
           <div className="flex h-full items-center justify-center p-6">
-            <Welcome onAsk={(question) => send({ conversationId, question })} />
+            <Welcome onAsk={(q) => void send(q)} />
           </div>
         ) : (
-          <div
-            role="log"
-            aria-label={t('nav.history')}
-            className="mx-auto w-full max-w-3xl space-y-6 px-4 py-6"
-          >
-            {list.map((m) => (
-              <MessageItem
-                key={m.id}
-                message={m}
-                conversationId={conversationId!}
-                onOpenSource={openSource}
-              />
-            ))}
-            {pending && <UserMessage text={pending.question} />}
-            {pending && <PendingReply />}
-            {ask.isError && ask.variables && (
-              <AskError error={ask.error} onRetry={() => send(ask.variables)} />
-            )}
-            <div ref={endRef} />
-          </div>
+          <ChatThread
+            conversationId={conversationId}
+            messages={messages}
+            pendingQuestion={pending ? (ask.variables?.question ?? null) : undefined}
+            error={error}
+            onRetry={() => void send(ask.isError && here ? ask.variables!.question : draft)}
+            onOpenSource={(citation, n) => {
+              setSource({ citation, n, trigger: document.activeElement as HTMLElement | null })
+              setSourceOpen(true)
+            }}
+          />
         )}
       </div>
       <div className="mx-auto w-full max-w-3xl px-4 pb-4">
         <MessageInput
           value={draft}
           onChange={setDraft}
-          busy={ask.isPending}
-          placeholder={awaitingClarification ? t('chat.replyPlaceholder') : undefined}
-          onSubmit={(question) => send({ conversationId, question })}
+          busy={pending}
+          placeholder={
+            list.at(-1)?.status === 'clarification_needed' ? t('chat.replyPlaceholder') : undefined
+          }
+          onSubmit={(q) => void send(q)}
         />
         <p className="text-muted-foreground mt-2 text-center text-xs">{t('app.disclaimer')}</p>
       </div>

@@ -15,7 +15,9 @@ export const ru = {
   nav: {
     newChat: 'Новый чат',
     history: 'История',
-    historyEmpty: 'Здесь появятся ваши чаты',
+    historyEmpty: 'Задайте первый вопрос: чат сохранится здесь',
+    hideSidebar: 'Скрыть боковую панель',
+    showSidebar: 'Показать боковую панель',
     openMenu: 'Открыть меню',
     settings: 'Настройки',
   },

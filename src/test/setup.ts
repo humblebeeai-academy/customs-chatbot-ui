@@ -7,6 +7,7 @@ import { server } from '@/mocks/node'
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 beforeEach(() => {
   sessionStorage.clear()
+  localStorage.clear()
   resetDb()
 })
 afterEach(() => {
@@ -30,3 +31,8 @@ Object.defineProperty(window, 'matchMedia', {
   }),
 })
 Element.prototype.scrollIntoView = () => {}
+globalThis.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}

@@ -12,7 +12,7 @@ export function Brand() {
       <span className="bg-brand text-brand-foreground grid size-8 place-items-center rounded-lg" aria-hidden>
         <Scale className="size-4.5" />
       </span>
-      <span className="text-sm leading-tight font-semibold tracking-tight">{t('app.name')}</span>
+      <span className="text-sm leading-tight font-semibold tracking-tight text-nowrap">{t('app.name')}</span>
     </Link>
   )
 }

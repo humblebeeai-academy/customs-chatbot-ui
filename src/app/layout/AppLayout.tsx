@@ -1,17 +1,28 @@
-import { Menu } from 'lucide-react'
-import { useState } from 'react'
+import { Menu, PanelLeftOpen, SquarePen } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Outlet } from 'react-router'
+import { Link, Outlet } from 'react-router'
+import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { Sheet, SheetContent, SheetTitle } from '@/shared/ui/sheet'
 import { TooltipProvider } from '@/shared/ui/tooltip'
 import { Brand } from '@/shared/ui/brand'
+import { PanelButton } from './PanelButton'
 import { Sidebar } from './Sidebar'
+import { useSidebarCollapsed } from './use-sidebar'
 
 export function AppLayout() {
   const { t } = useTranslation()
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = () => setMenuOpen(false)
+  const [collapsed, toggle] = useSidebarCollapsed()
+  const showRef = useRef<HTMLButtonElement>(null)
+  const hideRef = useRef<HTMLButtonElement>(null)
+  // the clicked button disappears with its panel; hand focus to the one that replaces it
+  const toggleAndFocus = (target: 'show' | 'hide') => {
+    toggle()
+    requestAnimationFrame(() => (target === 'show' ? showRef : hideRef).current?.focus())
+  }
 
   return (
     // Tooltips are only used inside the app shell, so their code stays out of the sign-in page.
@@ -24,9 +35,11 @@ export function AppLayout() {
           {t('app.skipToContent')}
         </a>
 
-        <aside className="bg-sidebar nav:block hidden w-68 shrink-0 border-r">
-          <Sidebar />
-        </aside>
+        {!collapsed && (
+          <aside className="bg-sidebar nav:block hidden w-68 shrink-0 border-r">
+            <Sidebar onCollapse={() => toggleAndFocus('show')} collapseRef={hideRef} />
+          </aside>
+        )}
 
         <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
           <SheetContent side="left" className="bg-sidebar w-72 p-0">
@@ -36,16 +49,31 @@ export function AppLayout() {
         </Sheet>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="nav:hidden flex h-14 shrink-0 items-center gap-2 border-b px-3">
+          <header
+            className={cn('flex h-14 shrink-0 items-center gap-2 border-b px-3', !collapsed && 'nav:hidden')}
+          >
             <Button
               variant="ghost"
               size="icon"
+              className="nav:hidden"
               onClick={() => setMenuOpen(true)}
               aria-label={t('nav.openMenu')}
             >
               <Menu aria-hidden />
             </Button>
+            <PanelButton
+              ref={showRef}
+              icon={PanelLeftOpen}
+              label={t('nav.showSidebar')}
+              onClick={() => toggleAndFocus('hide')}
+              className="nav:inline-flex hidden"
+            />
             <Brand />
+            <Button asChild variant="ghost" size="icon" className="ml-auto" aria-label={t('nav.newChat')}>
+              <Link to="/">
+                <SquarePen aria-hidden />
+              </Link>
+            </Button>
           </header>
           <main id="main" tabIndex={-1} className="flex min-h-0 flex-1 flex-col outline-none">
             <Outlet />

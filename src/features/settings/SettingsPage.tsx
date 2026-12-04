@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { useSignOut, useUser } from '@/features/auth'
 import { useDisconnectKey } from '@/features/key'
+import { LegalLinks } from '@/features/legal'
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar'
 import { Button } from '@/shared/ui/button'
 import { ConfirmButton } from './ConfirmButton'
@@ -38,7 +39,7 @@ export function SettingsPage() {
           <div className="flex flex-wrap items-center gap-4">
             <Avatar className="size-10">
               {me.avatar_url && <AvatarImage src={me.avatar_url} alt="" />}
-              <AvatarFallback>{initial}</AvatarFallback>
+              <AvatarFallback className="bg-brand-muted text-brand font-medium">{initial}</AvatarFallback>
             </Avatar>
             <div className="min-w-0 flex-1">
               {me.name && <p className="truncate font-medium">{me.name}</p>}
@@ -84,6 +85,10 @@ export function SettingsPage() {
 
         <Section title={t('settings.theme')}>
           <ThemePicker />
+        </Section>
+
+        <Section title={t('legal.footerLabel')}>
+          <LegalLinks className="text-sm" />
         </Section>
 
         <Section title={t('settings.danger')}>

@@ -56,7 +56,7 @@ describe('conversation history', () => {
     const dialog = await screen.findByRole('alertdialog')
     await user.click(within(dialog).getByRole('button', { name: 'Удалить' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/'))
-    expect(await screen.findByText('Здесь появятся ваши чаты')).toBeInTheDocument()
+    expect(await screen.findByText('Задайте первый вопрос: чат сохранится здесь')).toBeInTheDocument()
   })
 
   test('an unknown conversation URL says so', async () => {

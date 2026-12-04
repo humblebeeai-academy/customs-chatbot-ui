@@ -1,3 +1,4 @@
+import { MessagesSquare } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, useMatch } from 'react-router'
@@ -62,7 +63,12 @@ export function ConversationList({ onNavigate }: { onNavigate?: () => void }) {
     )
   if (conversations.isError) return <p className="text-destructive px-2 text-sm">{t('history.loadFailed')}</p>
   if (conversations.data.length === 0)
-    return <p className="text-muted-foreground px-2 text-sm">{t('nav.historyEmpty')}</p>
+    return (
+      <div className="text-muted-foreground flex flex-col gap-2 px-2 pt-1 text-sm text-pretty">
+        <MessagesSquare aria-hidden className="size-5" />
+        <p>{t('nav.historyEmpty')}</p>
+      </div>
+    )
 
   return (
     <div className="space-y-4">

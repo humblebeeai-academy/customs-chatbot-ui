@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Citation } from '@/shared/api'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
@@ -7,12 +8,16 @@ export type OpenSource = (citation: Citation, n: number) => void
 
 export function CitationMark({ citation, n, onOpen }: { citation: Citation; n: number; onOpen: OpenSource }) {
   const { t } = useTranslation()
+  const [tip, setTip] = useState(false)
   return (
-    <Tooltip>
+    <Tooltip open={tip} onOpenChange={setTip}>
       <TooltipTrigger asChild>
         <button
           type="button"
-          onClick={() => onOpen(citation, n)}
+          onClick={() => {
+            setTip(false)
+            onOpen(citation, n)
+          }}
           aria-label={t('chat.sourceMark', {
             n,
             title: `${citation.act_title}, ${shortPath(citation.path)}`,
@@ -22,10 +27,13 @@ export function CitationMark({ citation, n, onOpen }: { citation: Citation; n: n
           {n}
         </button>
       </TooltipTrigger>
-      <TooltipContent side="top" className="max-w-xs">
-        <p className="font-medium">{shortPath(citation.path)}</p>
-        <p className="line-clamp-2 opacity-80">{citation.act_title}</p>
-      </TooltipContent>
+      {/* Unmounted at once on close: a tooltip still fading out would take the first Escape meant for the source panel. */}
+      {tip && (
+        <TooltipContent side="top" className="max-w-xs">
+          <p className="font-medium">{shortPath(citation.path)}</p>
+          <p className="line-clamp-2 opacity-80">{citation.act_title}</p>
+        </TooltipContent>
+      )}
     </Tooltip>
   )
 }

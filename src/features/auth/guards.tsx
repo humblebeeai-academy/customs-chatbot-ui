@@ -38,6 +38,14 @@ export function RequireKey() {
   return <Outlet />
 }
 
+/** A new account names itself first (name is required, surname optional), then connects a key. */
+export function RequireName() {
+  const me = useMe()
+  const location = useLocation()
+  if (!me.data?.name) return <Navigate to="/welcome" replace state={{ from: location.pathname }} />
+  return <Outlet />
+}
+
 export function PublicOnly() {
   const me = useMe()
   const from = (useLocation().state as FromState)?.from ?? '/'

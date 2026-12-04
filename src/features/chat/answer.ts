@@ -37,7 +37,13 @@ export function answerText(message: Pick<Message, 'text' | 'sentences' | 'citati
   return [body, ...sources].join('\n')
 }
 
-/** Last part of "Глава > Статья > пункт", the most specific label. */
+const NUMBERED = /^(.{1,20}?\d[\w¹]*)\.\s/ // "Глава 3. Вывоз ..." -> "Глава 3"
+
+/** The last two parts of "Глава > Статья > пункт", the parent cut to its number: "Глава 3 › п. 5". */
 export function shortPath(path: string): string {
-  return path.split(' > ').at(-1) ?? path
+  const parts = path.split(' > ')
+  const last = parts.at(-1) ?? path
+  const parent = parts.at(-2)
+  if (!parent) return last
+  return `${NUMBERED.exec(parent)?.[1] ?? parent} › ${last}`
 }

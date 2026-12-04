@@ -6,7 +6,7 @@ const QUERY = '(prefers-color-scheme: dark)'
 
 function stored(): Theme {
   const value = localStorage.getItem(KEY)
-  return value === 'light' || value === 'dark' ? value : 'system'
+  return value === 'dark' || value === 'system' ? value : 'light' // light by default, not the OS setting
 }
 
 /** Applies the `dark` class on <html>. index.html sets it before first paint, so there is no flash. */
@@ -32,7 +32,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       theme,
       resolved,
       setTheme: (next) => {
-        if (next === 'system') localStorage.removeItem(KEY)
+        if (next === 'light') localStorage.removeItem(KEY)
         else localStorage.setItem(KEY, next)
         setThemeState(next)
       },

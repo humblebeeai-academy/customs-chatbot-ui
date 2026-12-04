@@ -34,12 +34,18 @@ async function startWith(email: string) {
 }
 
 describe('email code sign-in', () => {
-  test('six digits sign in on their own; pasting works', async () => {
+  test('six digits sign in on their own; a new account gives its name first', async () => {
     const { user, router } = await startWith('lawyer@firm.uz')
     expect(await screen.findByText(/lawyer@firm\.uz/)).toBeInTheDocument()
     await user.click(await screen.findByLabelText('Код из письма'))
     await user.paste('12 34 56')
+    await waitFor(() => expect(router.state.location.pathname).toBe('/welcome'))
+    const next = await screen.findByRole('button', { name: 'Продолжить' })
+    expect(next).toBeDisabled()
+    await user.type(screen.getByLabelText(/Имя/), 'Анна')
+    await user.click(next)
     await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+    expect(db.me).toMatchObject({ name: 'Анна', surname: null })
   })
 
   test('wrong and expired codes are explained; resend waits 60 s', async () => {

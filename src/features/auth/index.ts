@@ -1,4 +1,5 @@
-export { authKeys, meQuery, useMe, useSignedOut, useSignOut } from './api'
-export { PublicOnly, RequireAuth, RequireKey, type FromState } from './guards'
+export { authKeys, meQuery, useMe, useSignedOut, useSignOut, useUpdateProfile } from './api'
+export { PublicOnly, RequireAuth, RequireKey, RequireName, type FromState } from './guards'
 export { useUser } from './user'
+export { ProfileForm } from './ProfileForm'
 export { SignInPage } from './SignInPage'

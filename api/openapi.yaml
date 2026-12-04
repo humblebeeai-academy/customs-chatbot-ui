@@ -68,6 +68,20 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Me' }
         '401': { $ref: '#/components/responses/Error' }
+    patch:
+      summary: Set the name (required) and surname (optional)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Profile' }
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '400': { $ref: '#/components/responses/Error' }
     delete:
       summary: Delete the account and all its data
       responses:
@@ -228,14 +242,22 @@ components:
 
     Me:
       type: object
-      required: [id, email, name, avatar_url, key, csrf_token]
+      required: [id, email, name, surname, avatar_url, key, csrf_token]
       properties:
         id: { type: string }
         email: { type: string }
-        name: { type: [string, 'null'] }
+        name: { type: [string, 'null'], description: Null until the user gives it }
+        surname: { type: [string, 'null'] }
         avatar_url: { type: [string, 'null'] }
         key: { $ref: '#/components/schemas/KeyStatus' }
         csrf_token: { type: string }
+
+    Profile:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        surname: { type: [string, 'null'], maxLength: 80 }
 
     KeyInput:
       type: object

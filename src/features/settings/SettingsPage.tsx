@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
-import { useSignOut, useUser } from '@/features/auth'
+import { ProfileForm, useSignOut, useUser } from '@/features/auth'
 import { useDisconnectKey } from '@/features/key'
 import { LegalLinks } from '@/features/legal'
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar'
@@ -42,7 +42,9 @@ export function SettingsPage() {
               <AvatarFallback className="bg-brand-muted text-brand font-medium">{initial}</AvatarFallback>
             </Avatar>
             <div className="min-w-0 flex-1">
-              {me.name && <p className="truncate font-medium">{me.name}</p>}
+              {me.name && (
+                <p className="truncate font-medium">{[me.name, me.surname].filter(Boolean).join(' ')}</p>
+              )}
               <p className="text-muted-foreground truncate text-sm">{me.email}</p>
             </div>
             <Button
@@ -53,6 +55,9 @@ export function SettingsPage() {
               <LogOut aria-hidden />
               {t('auth.signOut')}
             </Button>
+          </div>
+          <div className="mt-6">
+            <ProfileForm submitLabel={t('profile.save')} onSaved={() => toast.success(t('profile.saved'))} />
           </div>
         </Section>
 

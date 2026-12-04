@@ -58,6 +58,14 @@ export function useEmailVerify() {
   })
 }
 
+export function useUpdateProfile() {
+  const signedIn = useSignedIn()
+  return useMutation({
+    mutationFn: (body: { name: string; surname: string | null }) => call(api.PATCH('/me', { body })),
+    onSuccess: signedIn,
+  })
+}
+
 export function useSignOut() {
   const signedOut = useSignedOut()
   return useMutation({ mutationFn: () => call(api.POST('/auth/logout')), onSettled: signedOut })

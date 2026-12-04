@@ -58,14 +58,14 @@ Links: [PRD](PRD.md). Ticket IDs are stable; never reuse one.
 
 | ID    | Ticket                    | Acceptance                                                                                                                                                 | Status |
 | ----- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| BE-01 | Versioned API and schemas | `/api/v1/*` routes from PRD section 7; Pydantic models; OpenAPI exported for UI-07                                                                         | todo   |
-| BE-02 | Citations with text       | Message citations carry act title, пункт text, status, entry date; Russian act titles (7484114 is Uzbek Cyrillic); paths name the article, not only "п. 1" | todo   |
+| BE-01 | Versioned API and schemas | `/api/v1/*` routes from PRD section 7; Pydantic models; OpenAPI exported for UI-07                                                                         | done   |
+| BE-02 | Citations with text       | Message citations carry act title, пункт text, status, entry date; Russian act titles (7484114 is Uzbek Cyrillic); paths name the article, not only "п. 1" | part   |
 | BE-03 | Google OAuth and sessions | Authlib login, users table, httpOnly session cookie, CSRF                                                                                                  | todo   |
-| BE-08 | Email code sign-in        | 6-digit codes hashed, 10 min expiry, 5 tries, rate-limited per email and IP, sent via configured mail service                                              | todo   |
-| BE-04 | Per-user OpenRouter key   | PKCE connect + paste; encrypted at rest; used per request; never logged                                                                                    | todo   |
-| BE-05 | Conversations per user    | Tables for conversations, messages, feedback; owner checks on every route                                                                                  | todo   |
-| BE-06 | Rate limits and errors    | Per-user limits; error codes from PRD; CORS to the UI origin only                                                                                          | todo   |
-| BE-07 | Docker                    | API + Postgres compose with the database dump; health check hits the DB                                                                                    | todo   |
+| BE-08 | Email code sign-in        | 6-digit codes hashed, 10 min expiry, 5 tries, rate-limited per email and IP, sent via configured mail service                                              | part   |
+| BE-04 | Per-user OpenRouter key   | PKCE connect + paste; encrypted at rest; used per request; never logged                                                                                    | done   |
+| BE-05 | Conversations per user    | Tables for conversations, messages, feedback; owner checks on every route                                                                                  | done   |
+| BE-06 | Rate limits and errors    | Per-user limits; error codes from PRD; CORS to the UI origin only                                                                                          | done   |
+| BE-07 | Docker                    | API + Postgres compose with the database dump; health check hits the DB                                                                                    | part   |
 
 ## M6 Release
 

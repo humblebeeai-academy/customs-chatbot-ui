@@ -41,6 +41,8 @@ test('email code sign-in, then sign out from settings', async ({ page }) => {
   await page.getByLabel('Электронная почта').fill('broker@example.uz')
   await page.getByRole('button', { name: 'Получить код' }).click()
   await page.getByLabel('Код из письма').fill('123456')
+  await page.getByLabel(/Имя/).fill('Брокер')
+  await page.getByRole('button', { name: 'Продолжить' }).click()
   await expect(page.getByRole('textbox', { name: 'Ваш вопрос' })).toBeVisible()
   await page.goto('/settings')
   await page.getByRole('button', { name: 'Выйти' }).click()

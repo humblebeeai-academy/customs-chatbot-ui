@@ -19,7 +19,7 @@ async function signIn(page: Page) {
 
 for (const scheme of ['light', 'dark'] as const) {
   test(`axe: every screen, ${scheme}`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: scheme })
+    await page.addInitScript((t) => localStorage.setItem('theme', t), scheme)
     await page.goto('/sign-in')
     await expect(page.getByRole('button', { name: 'Войти через Google' })).toBeVisible()
     await expectNoViolations(page, 'sign-in')
@@ -88,6 +88,9 @@ test('keyboard only: sign in by email, ask, open a source, close it', async ({ p
   await page.keyboard.press('Enter')
   await expect(page.getByLabel('Код из письма')).toBeFocused()
   await page.keyboard.type('123456')
+  await expect(page.getByLabel(/Имя/)).toBeFocused()
+  await page.keyboard.type('Брокер')
+  await page.keyboard.press('Enter')
   const box = page.getByRole('textbox', { name: 'Ваш вопрос' })
   await expect(box).toBeVisible()
   await box.focus()
@@ -98,8 +101,6 @@ test('keyboard only: sign in by email, ask, open a source, close it', async ({ p
   await mark.focus()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('dialog')).toBeVisible()
-  // the dialog's Escape listener and focus trap start together, after paint; wait for focus so Escape is not lost
-  await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('[role=dialog]'))).toBe(true)
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toBeHidden()
   await expect(mark).toBeFocused()

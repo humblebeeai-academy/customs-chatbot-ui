@@ -1,5 +1,5 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
-import { PublicOnly, RequireAuth, RequireKey, SignInPage } from '@/features/auth'
+import { PublicOnly, RequireAuth, RequireKey, RequireName, SignInPage } from '@/features/auth'
 import { LEGAL_DOCS, legalPath, loadLegalPage } from '@/features/legal'
 import { RouteErrorPage } from './pages/RouteErrorPage'
 
@@ -25,27 +25,36 @@ export const routes: RouteObject[] = [
         element: <RequireAuth />,
         children: [
           {
-            path: 'connect',
-            lazy: () => import('@/features/key').then((m) => ({ Component: m.ConnectKeyPage })),
+            path: 'welcome',
+            lazy: () => import('@/features/auth/WelcomePage').then((m) => ({ Component: m.WelcomePage })),
           },
           {
-            path: '/',
-            lazy: () => import('./layout/AppLayout').then((m) => ({ Component: m.AppLayout })),
+            element: <RequireName />,
             children: [
               {
-                element: <RequireKey />,
+                path: 'connect',
+                lazy: () => import('@/features/key').then((m) => ({ Component: m.ConnectKeyPage })),
+              },
+              {
+                path: '/',
+                lazy: () => import('./layout/AppLayout').then((m) => ({ Component: m.AppLayout })),
                 children: [
-                  { index: true, lazy: chat },
-                  { path: 'c/:conversationId', lazy: chat },
+                  {
+                    element: <RequireKey />,
+                    children: [
+                      { index: true, lazy: chat },
+                      { path: 'c/:conversationId', lazy: chat },
+                    ],
+                  },
+                  {
+                    path: 'settings',
+                    lazy: () => import('@/features/settings').then((m) => ({ Component: m.SettingsPage })),
+                  },
+                  {
+                    path: '*',
+                    lazy: () => import('./pages/NotFoundPage').then((m) => ({ Component: m.NotFoundPage })),
+                  },
                 ],
-              },
-              {
-                path: 'settings',
-                lazy: () => import('@/features/settings').then((m) => ({ Component: m.SettingsPage })),
-              },
-              {
-                path: '*',
-                lazy: () => import('./pages/NotFoundPage').then((m) => ({ Component: m.NotFoundPage })),
               },
             ],
           },

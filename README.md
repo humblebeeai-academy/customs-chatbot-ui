@@ -6,12 +6,16 @@ Web app for asking questions about Uzbekistan customs law and getting answers wh
 
 ```bash
 npm install
-npm run dev          # http://localhost:5173, mock API on by default (VITE_USE_MOCKS=true)
+npm run dev          # http://localhost:5173, /api proxied to the backend on :8000 (API_PROXY_TARGET to change)
+npm run dev:mock     # same, but the mock API in src/mocks answers instead; no backend needed
 ```
+
+The backend is the customs-rag repo: `uvicorn app.main:app` with `APP_ENV=dev`, where sign-in codes are printed to its log.
 
 | Script                    | Does                                                            |
 | ------------------------- | --------------------------------------------------------------- |
-| `dev`                     | Dev server                                                      |
+| `dev`                     | Dev server against the real backend                             |
+| `dev:mock`                | Dev server with the mock API                                    |
 | `build`                   | Typecheck and production build to `dist/`                       |
 | `typecheck`               | TypeScript only                                                 |
 | `lint`                    | oxlint, warnings fail                                           |

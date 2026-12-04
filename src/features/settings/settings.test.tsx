@@ -37,3 +37,17 @@ test('theme choice is a radio group', async () => {
   await user.click(await screen.findByRole('radio', { name: 'Тёмная' }))
   expect(document.documentElement).toHaveClass('dark')
 })
+
+test('name is required, surname optional; saving updates the account', async () => {
+  const { user } = renderApp('/settings')
+  const name = await screen.findByLabelText(/Имя/)
+  const save = screen.getByRole('button', { name: 'Сохранить' })
+  expect(save).toBeDisabled() // nothing changed yet
+  await user.clear(name)
+  expect(save).toBeDisabled()
+  await user.type(name, 'Анна')
+  await user.clear(screen.getByLabelText(/Фамилия/))
+  await user.click(save)
+  await waitFor(() => expect(db.me).toMatchObject({ name: 'Анна', surname: null }))
+  expect(await screen.findByText('Имя сохранено')).toBeInTheDocument()
+})

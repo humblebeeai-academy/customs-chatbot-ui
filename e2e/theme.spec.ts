@@ -13,7 +13,14 @@ test('a saved dark theme is applied before the app renders (no flash)', async ({
   )
 })
 
-test('system theme follows the OS setting', async ({ page }) => {
+test('light is the default, even when the OS is dark', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('/sign-in')
+  await expect(page.locator('html')).not.toHaveClass(/dark/)
+})
+
+test('the system choice follows the OS setting', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('theme', 'system'))
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('/sign-in')
   await expect(page.locator('html')).toHaveClass(/dark/)

@@ -205,7 +205,32 @@ export interface paths {
         };
         options?: never;
         head?: never;
-        patch?: never;
+        /** Set the name (required) and surname (optional) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Me"];
+                    };
+                };
+                400: components["responses"]["Error"];
+            };
+        };
         trace?: never;
     };
     "/openrouter/connect": {
@@ -553,10 +578,16 @@ export interface components {
         Me: {
             id: string;
             email: string;
+            /** @description Null until the user gives it */
             name: string | null;
+            surname: string | null;
             avatar_url: string | null;
             key: components["schemas"]["KeyStatus"];
             csrf_token: string;
+        };
+        Profile: {
+            name: string;
+            surname?: string | null;
         };
         KeyInput: {
             key: string;

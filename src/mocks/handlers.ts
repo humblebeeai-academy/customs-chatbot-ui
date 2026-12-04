@@ -23,6 +23,12 @@ function touch(id: string, title?: string): Conversation {
 
 export const handlers = [
   http.get(url('/me'), () => (db.me ? HttpResponse.json(db.me) : unauthenticated())),
+  http.patch(url('/me'), async ({ request }) => {
+    if (!db.me) return unauthenticated()
+    const { name, surname } = (await request.json()) as { name: string; surname?: string | null }
+    db.me = { ...db.me, name: name.trim(), surname: surname?.trim() || null }
+    return HttpResponse.json(db.me)
+  }),
   http.delete(url('/me'), () => {
     db.me = null
     db.conversations.clear()

@@ -65,13 +65,9 @@ export function MessageInput({ value, onChange, onSubmit, busy, placeholder }: P
       />
       <div className="flex items-center justify-between gap-3 px-3 pb-2.5">
         <p id="question-hint" className={cn('text-muted-foreground text-xs', tooLong && 'text-destructive')}>
-          {tooLong ? (
-            t('chat.tooLong', { max: MAX_QUESTION })
-          ) : value.length >= WARN_FROM ? (
-            t('chat.charsLeft', { count: MAX_QUESTION - value.length })
-          ) : (
-            <span className="hidden sm:inline">{t('chat.hint')}</span>
-          )}
+          {tooLong
+            ? t('chat.tooLong', { max: MAX_QUESTION })
+            : value.length >= WARN_FROM && t('chat.charsLeft', { count: MAX_QUESTION - value.length })}
         </p>
         <Button
           type="submit"

@@ -64,3 +64,24 @@ describe('conversation history', () => {
     expect(await screen.findByText('Возможно, ссылка устарела или чат был удалён.')).toBeInTheDocument()
   })
 })
+
+describe('history search', () => {
+  test('filters chats by title, ignores case, and Escape clears', async () => {
+    const { user } = renderApp()
+    await askNew(user, 'Как выбрать или изменить таможенный режим?')
+    await askNew(user, 'Какие тарифные преференции бывают?')
+    const history = screen.getByRole('navigation', { name: 'История' })
+    const search = within(history).getByRole('searchbox', { name: 'Поиск по чатам' })
+    await user.type(search, 'ПРЕФЕРЕНЦ')
+    expect(
+      within(history)
+        .getAllByRole('link')
+        .map((a) => a.textContent),
+    ).toEqual(['Какие тарифные преференции бывают?'])
+    await user.clear(search)
+    await user.type(search, 'нет такого')
+    expect(within(history).getByText('Чатов с таким названием нет')).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    expect(within(history).getAllByRole('link')).toHaveLength(2)
+  })
+})

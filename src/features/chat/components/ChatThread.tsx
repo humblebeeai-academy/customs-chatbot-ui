@@ -2,7 +2,7 @@ import type { UseQueryResult } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { isApiError, type Message } from '@/shared/api'
+import { isApiError, type AskStage, type Message } from '@/shared/api'
 import { Button } from '@/shared/ui/button'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { AskError } from './AskError'
@@ -15,6 +15,7 @@ type Props = {
   messages: UseQueryResult<Message[]>
   /** undefined: nothing pending; null: pending, question not known yet (conversation being created) */
   pendingQuestion: string | null | undefined
+  stage: AskStage | null
   error: unknown
   onRetry: () => void
   onOpenSource: OpenSource
@@ -24,6 +25,7 @@ export function ChatThread({
   conversationId,
   messages,
   pendingQuestion,
+  stage,
   error,
   onRetry,
   onOpenSource,
@@ -72,7 +74,7 @@ export function ChatThread({
         <MessageItem key={m.id} message={m} conversationId={conversationId!} onOpenSource={onOpenSource} />
       ))}
       {pendingQuestion && <UserMessage text={pendingQuestion} />}
-      {pending && <PendingReply />}
+      {pending && <PendingReply stage={stage} />}
       {error !== null && error !== undefined && <AskError error={error} onRetry={onRetry} />}
       <div ref={endRef} />
     </div>

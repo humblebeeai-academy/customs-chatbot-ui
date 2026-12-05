@@ -58,6 +58,7 @@ export function ChatPage() {
             conversationId={conversationId}
             messages={messages}
             pendingQuestion={pending ? (ask.variables?.question ?? null) : undefined}
+            stage={here ? ask.stage : null}
             error={error}
             onRetry={() => void send(ask.isError && here ? ask.variables!.question : draft)}
             onOpenSource={(citation, n) => {

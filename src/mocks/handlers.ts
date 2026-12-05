@@ -1,14 +1,15 @@
 import { delay, http, HttpResponse } from 'msw'
-import type { Conversation, ErrorCode, Exchange, Message } from '@/shared/api'
+import type { AskEvent, AskStage, Conversation, ErrorCode, Exchange, Message } from '@/shared/api'
 import { env } from '@/shared/config/env'
 import { db, newId, signIn } from './db'
-import { answerMessage, reply } from './scenarios'
+import { answerMessage, reply, type Reply } from './scenarios'
 
 const url = (path: string) => `${env.apiBaseUrl}${path}`
 const fail = (status: number, code: ErrorCode, message: string) =>
   HttpResponse.json({ code, message }, { status })
 const unauthenticated = () => fail(401, 'unauthenticated', 'Войдите в систему')
-const ASK_DELAY_MS = 1200
+const ASK_DELAY_MS = import.meta.env.MODE === 'test' ? 0 : 1200
+const STAGES: AskStage[] = ['understand', 'search', 'select', 'write', 'check']
 
 function owned(id: string) {
   return db.me ? db.conversations.get(id) : undefined
@@ -19,6 +20,38 @@ function touch(id: string, title?: string): Conversation {
   const next = { ...current, title: title ?? current.title, updated_at: new Date().toISOString() }
   db.conversations.set(id, next)
   return next
+}
+
+const readQuestion = async (request: Request) => ((await request.json()) as { question: string }).question
+
+/** Checks the real backend makes before it starts answering. */
+function refuse(id: string, question: string) {
+  if (!db.me) return unauthenticated()
+  if (!owned(id)) return fail(404, 'not_found', 'Чат не найден')
+  if (!db.me.key.connected) return fail(400, 'key_missing', 'Подключите ключ OpenRouter')
+  if (question.length > 2000) return fail(400, 'too_long', 'Вопрос длиннее 2000 символов')
+  return null
+}
+
+/** Stores the question and the scripted reply, or returns the scripted error. */
+function answer(id: string, question: string): Exchange | Extract<Reply, { kind: 'error' }> {
+  const r = reply(question)
+  if (r.kind === 'error') return r
+  const now = new Date().toISOString()
+  const q: Message = {
+    id: newId('m'),
+    role: 'user',
+    created_at: now,
+    status: null,
+    text: question,
+    sentences: [],
+    citations: [],
+    feedback: null,
+  }
+  const a = answerMessage(newId('m'), r, now)
+  db.messages.set(id, [...(db.messages.get(id) ?? []), q, a])
+  const isFirst = db.messages.get(id)!.length === 2
+  return { question: q, answer: a, conversation: touch(id, isFirst ? question.slice(0, 60) : undefined) }
 }
 
 export const handlers = [
@@ -105,34 +138,37 @@ export const handlers = [
   }),
   http.post(url('/conversations/:id/messages'), async ({ params, request }) => {
     const id = String(params.id)
-    if (!db.me) return unauthenticated()
-    if (!owned(id)) return fail(404, 'not_found', 'Чат не найден')
-    if (!db.me.key.connected) return fail(400, 'key_missing', 'Подключите ключ OpenRouter')
-    const { question } = (await request.json()) as { question: string }
-    if (question.length > 2000) return fail(400, 'too_long', 'Вопрос длиннее 2000 символов')
-    await delay(import.meta.env.MODE === 'test' ? 0 : ASK_DELAY_MS)
-    const r = reply(question)
-    if (r.kind === 'error') return fail(r.status, r.code, r.message)
-    const now = new Date().toISOString()
-    const q: Message = {
-      id: newId('m'),
-      role: 'user',
-      created_at: now,
-      status: null,
-      text: question,
-      sentences: [],
-      citations: [],
-      feedback: null,
-    }
-    const a = answerMessage(newId('m'), r, now)
-    db.messages.set(id, [...(db.messages.get(id) ?? []), q, a])
-    const isFirst = db.messages.get(id)!.length === 2
-    const exchange: Exchange = {
-      question: q,
-      answer: a,
-      conversation: touch(id, isFirst ? question.slice(0, 60) : undefined),
-    }
-    return HttpResponse.json(exchange)
+    const question = await readQuestion(request)
+    const refused = refuse(id, question)
+    if (refused) return refused
+    await delay(ASK_DELAY_MS)
+    const r = answer(id, question)
+    return 'code' in r ? fail(r.status, r.code, r.message) : HttpResponse.json(r)
+  }),
+  http.post(url('/conversations/:id/messages/stream'), async ({ params, request }) => {
+    const id = String(params.id)
+    const question = await readQuestion(request)
+    const refused = refuse(id, question)
+    if (refused) return refused
+    const encoder = new TextEncoder()
+    const body = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        const send = (event: AskEvent) => controller.enqueue(encoder.encode(JSON.stringify(event) + '\n'))
+        for (const stage of STAGES) {
+          send({ type: 'stage', stage })
+          // oxlint-disable-next-line no-await-in-loop -- stages are paced one after another on purpose
+          await delay(ASK_DELAY_MS / STAGES.length)
+        }
+        const r = answer(id, question)
+        send(
+          'code' in r
+            ? { type: 'error', status: r.status, error: { code: r.code, message: r.message } }
+            : { type: 'done', exchange: r },
+        )
+        controller.close()
+      },
+    })
+    return new HttpResponse(body, { headers: { 'Content-Type': 'application/x-ndjson' } })
   }),
   http.put(url('/messages/:id/feedback'), async ({ params, request }) => {
     if (!db.me) return unauthenticated()

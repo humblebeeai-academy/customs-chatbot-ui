@@ -38,3 +38,15 @@ export async function call<T>(
   if (!result.response.ok) throw toApiError(result.response.status, result.error)
   return result.data as T
 }
+
+/** Parses a newline-delimited JSON body, yielding one object per line. */
+export async function* ndjson<T>(body: ReadableStream<Uint8Array>): AsyncGenerator<T> {
+  const decoder = new TextDecoder()
+  let buffer = ''
+  for await (const bytes of body) {
+    const lines = (buffer + decoder.decode(bytes, { stream: true })).split('\n')
+    buffer = lines.pop()!
+    for (const line of lines) if (line.trim()) yield JSON.parse(line) as T
+  }
+  if (buffer.trim()) yield JSON.parse(buffer) as T
+}

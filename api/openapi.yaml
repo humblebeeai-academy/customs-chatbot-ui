@@ -189,6 +189,26 @@ paths:
         '429': { $ref: '#/components/responses/Error' }
         '502': { $ref: '#/components/responses/Error' }
 
+  /conversations/{conversationId}/messages/stream:
+    parameters:
+      - $ref: '#/components/parameters/ConversationId'
+    post:
+      summary: Ask with progress; one AskEvent per line, the last is done or error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Ask' }
+      responses:
+        '200':
+          description: Newline-delimited JSON. Errors found after the stream starts come as an error event.
+          content:
+            application/x-ndjson:
+              schema: { $ref: '#/components/schemas/AskEvent' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+
   /messages/{messageId}/feedback:
     parameters:
       - name: messageId
@@ -299,6 +319,30 @@ components:
         question: { $ref: '#/components/schemas/Message' }
         answer: { $ref: '#/components/schemas/Message' }
         conversation: { $ref: '#/components/schemas/Conversation' }
+
+    AskStage:
+      type: string
+      description: Pipeline step now running; write can repeat when the answer is redone
+      enum: [understand, search, select, write, check]
+
+    AskEvent:
+      oneOf:
+        - type: object
+          required: [type, stage]
+          properties:
+            type: { type: string, const: stage }
+            stage: { $ref: '#/components/schemas/AskStage' }
+        - type: object
+          required: [type, exchange]
+          properties:
+            type: { type: string, const: done }
+            exchange: { $ref: '#/components/schemas/Exchange' }
+        - type: object
+          required: [type, status, error]
+          properties:
+            type: { type: string, const: error }
+            status: { type: integer }
+            error: { $ref: '#/components/schemas/Error' }
 
     Message:
       type: object

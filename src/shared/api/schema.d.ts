@@ -520,6 +520,53 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/conversations/{conversationId}/messages/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversationId: components["parameters"]["ConversationId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask with progress; one AskEvent per line, the last is done or error */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    conversationId: components["parameters"]["ConversationId"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["Ask"];
+                };
+            };
+            responses: {
+                /** @description Newline-delimited JSON. Errors found after the stream starts come as an error event. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/x-ndjson": components["schemas"]["AskEvent"];
+                    };
+                };
+                400: components["responses"]["Error"];
+                404: components["responses"]["Error"];
+                429: components["responses"]["Error"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/messages/{messageId}/feedback": {
         parameters: {
             query?: never;
@@ -612,6 +659,25 @@ export interface components {
             question: components["schemas"]["Message"];
             answer: components["schemas"]["Message"];
             conversation: components["schemas"]["Conversation"];
+        };
+        /**
+         * @description Pipeline step now running; write can repeat when the answer is redone
+         * @enum {string}
+         */
+        AskStage: "understand" | "search" | "select" | "write" | "check";
+        AskEvent: {
+            /** @constant */
+            type: "stage";
+            stage: components["schemas"]["AskStage"];
+        } | {
+            /** @constant */
+            type: "done";
+            exchange: components["schemas"]["Exchange"];
+        } | {
+            /** @constant */
+            type: "error";
+            status: number;
+            error: components["schemas"]["Error"];
         };
         Message: {
             id: string;

@@ -1,9 +1,10 @@
-import { MessagesSquare } from 'lucide-react'
+import { MessagesSquare, Search } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, useMatch } from 'react-router'
 import type { Conversation } from '@/shared/api'
 import { cn } from '@/shared/lib/utils'
+import { Input } from '@/shared/ui/input'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { useConversations, useRenameConversation } from './api'
 import { groupByDay } from './groups'
@@ -52,6 +53,7 @@ function Row({ c, onNavigate }: { c: Conversation; onNavigate?: () => void }) {
 export function ConversationList({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useTranslation()
   const conversations = useConversations()
+  const [query, setQuery] = useState('')
 
   if (conversations.isPending)
     return (
@@ -70,9 +72,31 @@ export function ConversationList({ onNavigate }: { onNavigate?: () => void }) {
       </div>
     )
 
+  // ponytail: titles only, filtered in the browser; search message text on the server if titles prove too thin
+  const needle = query.trim().toLocaleLowerCase('ru')
+  const found = conversations.data.filter((c) => c.title.toLocaleLowerCase('ru').includes(needle))
+
   return (
     <div className="space-y-4">
-      {groupByDay(conversations.data).map((g) => (
+      <div className="relative px-2">
+        <Search
+          aria-hidden
+          className="text-muted-foreground pointer-events-none absolute top-2 left-4.5 size-4"
+        />
+        <Input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => e.key === 'Escape' && setQuery('')}
+          aria-label={t('history.search')}
+          placeholder={t('history.search')}
+          className="pl-8"
+        />
+      </div>
+      {found.length === 0 && (
+        <output className="text-muted-foreground block px-2 text-sm">{t('history.notFound')}</output>
+      )}
+      {groupByDay(found).map((g) => (
         <section key={g.key} aria-labelledby={`history-${g.key}`}>
           <h3 id={`history-${g.key}`} className="text-muted-foreground px-2 pb-1 text-xs font-medium">
             {t(`history.groups.${g.key}`)}

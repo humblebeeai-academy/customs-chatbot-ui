@@ -91,3 +91,9 @@ describe('OpenRouter key', () => {
     expect(screen.getByRole('textbox', { name: 'Ваш вопрос' })).toHaveValue('ошибка ключа при вопросе')
   })
 })
+
+test('a failed Google sign-in says so on the sign-in page', async () => {
+  signedOut()
+  renderApp('/sign-in?error=google')
+  expect(await screen.findByText(/Не удалось войти через Google/)).toBeInTheDocument()
+})

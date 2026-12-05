@@ -109,6 +109,10 @@ export const ru = {
       'Свой ключ OpenRouter: вы платите только за свои запросы',
     ],
     google: 'Войти через Google',
+    errors: {
+      google: 'Не удалось войти через Google. Попробуйте ещё раз или войдите по почте.',
+      google_off: 'Вход через Google пока не настроен. Войдите по почте.',
+    },
     or: 'или по почте',
     email: 'Электронная почта',
     emailPlaceholder: 'name@company.uz',

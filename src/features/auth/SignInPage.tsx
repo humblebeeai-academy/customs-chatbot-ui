@@ -1,8 +1,9 @@
-import { Check } from 'lucide-react'
+import { AlertCircle, Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { type LegalDoc, legalPath } from '@/features/legal'
 import { richText } from '@/shared/lib/rich-text'
+import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Brand } from '@/shared/ui/brand'
 import { EmailSignIn } from './components/EmailSignIn'
 import { GoogleButton } from './components/GoogleButton'
@@ -17,6 +18,9 @@ const legalLink = (doc: LegalDoc) => (text: string) => (
 export function SignInPage() {
   const { t } = useTranslation()
   const benefits = t('auth.benefits', { returnObjects: true })
+  // The backend sends a failed Google sign-in back here as ?error=google or ?error=google_off
+  const error = useSearchParams()[0].get('error')
+  const googleError = error === 'google' || error === 'google_off' ? error : null
   return (
     <main id="main" className="bg-background grid min-h-dvh lg:grid-cols-2">
       <section className="bg-sidebar flex flex-col justify-between gap-10 border-b p-6 sm:p-10 lg:border-r lg:border-b-0">
@@ -46,6 +50,12 @@ export function SignInPage() {
           <h2 className="text-2xl font-semibold tracking-tight">{t('auth.title')}</h2>
           <p className="text-muted-foreground mt-1.5 text-sm">{t('auth.subtitle')}</p>
           <div className="mt-8 grid gap-6">
+            {googleError && (
+              <Alert variant="destructive">
+                <AlertCircle aria-hidden />
+                <AlertDescription>{t(`auth.errors.${googleError}`)}</AlertDescription>
+              </Alert>
+            )}
             <GoogleButton />
             <div className="text-muted-foreground flex items-center gap-3 text-xs">
               <span className="bg-border h-px flex-1" />

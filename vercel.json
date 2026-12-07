@@ -1,6 +1,3 @@
 {
-  "rewrites": [
-    { "source": "/api/:path*", "destination": "https://reprise-contrite-shrank.ngrok-free.dev/api/:path*" },
-    { "source": "/((?!assets/).*)", "destination": "/index.html" }
-  ]
+  "rewrites": [{ "source": "/((?!assets/|api/).*)", "destination": "/index.html" }]
 }

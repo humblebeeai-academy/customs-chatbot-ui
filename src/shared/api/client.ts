@@ -14,9 +14,6 @@ export function setCsrfToken(token: string | null) {
 const csrf: Middleware = {
   onRequest({ request }) {
     if (csrfToken && UNSAFE.has(request.method)) request.headers.set('X-CSRF-Token', csrfToken)
-    // ponytail: free ngrok shows browsers a warning page instead of the API; this header skips it.
-    // Harmless elsewhere; drop it once the backend has its own domain.
-    request.headers.set('ngrok-skip-browser-warning', '1')
     return request
   },
 }

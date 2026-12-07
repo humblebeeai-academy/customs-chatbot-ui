@@ -14,6 +14,7 @@ import {
 import { formatDate } from '@/shared/lib/format-date'
 import { citationText } from '../answer'
 import { useCopy } from '../use-copy'
+import { LawText } from './LawText'
 
 /** `trigger` gets focus back when the panel closes, since the panel is opened without a Radix trigger. */
 export type SourceState = { citation: Citation; n: number; trigger: HTMLElement | null }
@@ -63,7 +64,7 @@ export function SourcePanel({
           </div>
         </SheetHeader>
         <div className="min-h-0 flex-1 overflow-y-auto p-5">
-          <p className="text-[0.9375rem] leading-relaxed whitespace-pre-wrap">{c.text}</p>
+          <LawText text={c.text} />
         </div>
         <SheetFooter className="flex-row flex-wrap border-t p-4">
           <Button asChild>

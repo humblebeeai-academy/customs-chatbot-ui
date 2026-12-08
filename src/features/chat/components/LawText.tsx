@@ -2,9 +2,11 @@
 import type { ReactNode } from 'react'
 import { lawBlocks } from '../law-blocks'
 
-/** "**x**" in the corpus marks bold (section titles inside tables); everything else stays plain text. */
+/** "**x**" on one line, hugging its text, marks bold; footnote stars ("товары **") stay plain text. */
 function inline(text: string): ReactNode[] {
-  return text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))
+  return text
+    .split(/\*\*(\S(?:[^*\n]*\S)?)\*\*/g)
+    .map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))
 }
 
 /** A short row's last cell stretches to the table width; a one-cell row is a section title inside the table. */

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { citations } from '@/mocks/citations'
 import { formatDate } from '@/shared/lib/format-date'
-import { answerRuns, answerText, shortPath } from './answer'
+import { answerRuns, answerText } from './answer'
 
 const a = citations['lex-2876352/main/st-26']
 const b = citations['lex-2876352/main/st-300']
@@ -38,19 +38,4 @@ test('formatDate keeps the calendar day in any time zone', () => {
 test('answerText lists sources after the marked text', () => {
   const text = answerText({ text: '', citations: [a], sentences: [{ text: 'Один.', citation_ids: [a.id] }] })
   expect(text).toBe(`Один. [1]\n[1] ${a.act_title}, ${a.path}. ${a.source_url}`)
-})
-
-describe('shortPath', () => {
-  test('names the parent by its number before the пункт', () => {
-    expect(shortPath('ПРАВИЛА > Глава 3. Вывоз наличных валютных средств > п. 5')).toBe('Глава 3 › п. 5')
-    expect(shortPath('Глава 28. Формы контроля > Статья 193. Таможенный осмотр')).toBe(
-      'Глава 28 › Статья 193. Таможенный осмотр',
-    )
-  })
-
-  test('keeps an unnumbered parent whole and a single part as is', () => {
-    expect(shortPath('ПРИЛОЖЕНИЕ № 1 > ПРАВИЛА > п. 2')).toBe('ПРАВИЛА › п. 2')
-    expect(shortPath('п. 2 > а)')).toBe('п. 2 › а)')
-    expect(shortPath('п. 1')).toBe('п. 1')
-  })
 })

@@ -46,7 +46,7 @@ export function MessageInput({ value, onChange, onSubmit, busy, placeholder }: P
   return (
     <form
       onSubmit={submit}
-      className="bg-card focus-within:ring-ring/40 rounded-2xl border shadow-xs focus-within:ring-2"
+      className="bg-card focus-within:border-foreground/35 rounded-2xl border shadow-xs transition-colors focus-within:shadow-sm"
     >
       <label htmlFor="question" className="sr-only">
         {t('chat.inputLabel')}

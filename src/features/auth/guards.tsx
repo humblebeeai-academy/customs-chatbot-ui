@@ -6,7 +6,7 @@ import { UserContext } from './user'
 
 export type FromState = { from?: string } | null
 
-function FullPageLoader() {
+export function FullPageLoader() {
   const { t } = useTranslation()
   return (
     <div className="grid h-dvh place-items-center" aria-busy="true">

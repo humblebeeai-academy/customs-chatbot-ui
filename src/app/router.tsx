@@ -1,5 +1,5 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
-import { PublicOnly, RequireAuth, RequireKey, RequireName, SignInPage } from '@/features/auth'
+import { FullPageLoader, PublicOnly, RequireAuth, RequireKey, RequireName, SignInPage } from '@/features/auth'
 import { LEGAL_DOCS, legalPath, loadLegalPage } from '@/features/legal'
 import { RouteErrorPage } from './pages/RouteErrorPage'
 
@@ -9,6 +9,7 @@ const chat = () => import('@/features/chat').then((m) => ({ Component: m.ChatPag
 export const routes: RouteObject[] = [
   {
     errorElement: <RouteErrorPage />,
+    HydrateFallback: FullPageLoader, // shown while the first lazy route loads
     children: [
       // public for everyone, signed in or not
       ...LEGAL_DOCS.map((doc) => ({

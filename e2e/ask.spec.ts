@@ -17,7 +17,7 @@ test('ask a question and get a cited answer (mock API)', async ({ page }) => {
   await expect(page.getByText('Ответ из документов')).toBeVisible()
   await expect(page).toHaveURL(/\/c\/c_/)
   await page.getByRole('button', { name: /^Источник 1:/ }).click()
-  const panel = page.getByRole('dialog')
+  const panel = page.getByRole('complementary', { name: 'Текст пункта' }).or(page.getByRole('dialog')) // column on desktop, sheet on phones
   await expect(panel.getByText('Действует')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(panel).toBeHidden()

@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router'
 import { useConversations, useCreateConversation } from '@/features/history'
 import { useAsk, useMessages } from './api'
 import { ChatThread } from './components/ChatThread'
 import { MessageInput } from './components/MessageInput'
+import { ScrollToLatest } from './components/ScrollToLatest'
 import { SourcePanel, type SourceState } from './components/SourcePanel'
 import { Welcome } from './components/Welcome'
 import { useDraft } from './use-draft'
@@ -20,6 +21,7 @@ export function ChatPage() {
   const ask = useAsk()
   const [source, setSource] = useState<SourceState | null>(null)
   const [sourceOpen, setSourceOpen] = useState(false)
+  const scroller = useRef<HTMLDivElement>(null)
 
   // A mutation outlives the route: show its pending or error state only in the conversation it belongs to.
   const here = ask.variables?.conversationId === conversationId
@@ -46,39 +48,43 @@ export function ChatPage() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <title>{title ? `${title} · ${t('app.name')}` : t('app.name')}</title>
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        {empty ? (
-          <div className="flex h-full items-center justify-center p-6">
-            <Welcome onAsk={(q) => void send(q)} />
-          </div>
-        ) : (
-          <ChatThread
-            conversationId={conversationId}
-            messages={messages}
-            pendingQuestion={pending ? (ask.variables?.question ?? null) : undefined}
-            stage={here ? ask.stage : null}
-            error={error}
-            onRetry={() => void send(ask.isError && here ? ask.variables!.question : draft)}
-            onOpenSource={(citation, n) => {
-              setSource({ citation, n, trigger: document.activeElement as HTMLElement | null })
-              setSourceOpen(true)
-            }}
+    <div className="relative flex min-h-0 flex-1">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <title>{title ? `${title} · ${t('app.name')}` : t('app.name')}</title>
+        <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
+          {empty ? (
+            <div className="flex h-full items-center justify-center p-6">
+              <Welcome onAsk={(q) => void send(q)} />
+            </div>
+          ) : (
+            <ChatThread
+              conversationId={conversationId}
+              messages={messages}
+              pendingQuestion={pending ? (ask.variables?.question ?? null) : undefined}
+              stage={here ? ask.stage : null}
+              error={error}
+              onRetry={() => void send(ask.isError && here ? ask.variables!.question : draft)}
+              activeSourceId={sourceOpen ? source?.citation.id : null}
+              onOpenSource={(citation, n) => {
+                setSource({ citation, n, trigger: document.activeElement as HTMLElement | null })
+                setSourceOpen(true)
+              }}
+            />
+          )}
+        </div>
+        <div className="relative mx-auto w-full max-w-3xl px-4 pb-4">
+          {!empty && <ScrollToLatest scroller={scroller} />}
+          <MessageInput
+            value={draft}
+            onChange={setDraft}
+            busy={pending}
+            placeholder={
+              list.at(-1)?.status === 'clarification_needed' ? t('chat.replyPlaceholder') : undefined
+            }
+            onSubmit={(q) => void send(q)}
           />
-        )}
-      </div>
-      <div className="mx-auto w-full max-w-3xl px-4 pb-4">
-        <MessageInput
-          value={draft}
-          onChange={setDraft}
-          busy={pending}
-          placeholder={
-            list.at(-1)?.status === 'clarification_needed' ? t('chat.replyPlaceholder') : undefined
-          }
-          onSubmit={(q) => void send(q)}
-        />
-        <p className="text-muted-foreground mt-2 text-center text-xs">{t('app.disclaimer')}</p>
+          <p className="text-muted-foreground mt-2 text-center text-xs">{t('app.disclaimer')}</p>
+        </div>
       </div>
       <SourcePanel source={source} open={sourceOpen} onOpenChange={setSourceOpen} />
     </div>

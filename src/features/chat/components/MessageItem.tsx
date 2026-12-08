@@ -15,9 +15,14 @@ export function UserMessage({ text }: { text: string }) {
   )
 }
 
-type Props = { message: Message; conversationId: string; onOpenSource: OpenSource }
+type Props = {
+  message: Message
+  conversationId: string
+  onOpenSource: OpenSource
+  activeSourceId?: string | null
+}
 
-export function MessageItem({ message, conversationId, onOpenSource }: Props) {
+export function MessageItem({ message, conversationId, onOpenSource, activeSourceId }: Props) {
   const { t } = useTranslation()
   if (message.role === 'user') return <UserMessage text={message.text} />
   return (
@@ -30,7 +35,9 @@ export function MessageItem({ message, conversationId, onOpenSource }: Props) {
         <>
           <p className="text-brand text-xs font-medium">{t('chat.status.answered')}</p>
           <AnswerBody message={message} onOpenSource={onOpenSource} />
-          {message.citations.length > 0 && <SourceList citations={message.citations} onOpen={onOpenSource} />}
+          {message.citations.length > 0 && (
+            <SourceList citations={message.citations} onOpen={onOpenSource} activeId={activeSourceId} />
+          )}
         </>
       )}
       <MessageActions message={message} conversationId={conversationId} />

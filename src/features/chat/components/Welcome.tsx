@@ -19,7 +19,7 @@ export function Welcome({ onAsk }: { onAsk: (question: string) => void }) {
             <button
               type="button"
               onClick={() => onAsk(q)}
-              className="hover:bg-muted focus-visible:ring-ring/50 group flex h-full min-h-11 w-full items-start justify-between gap-3 rounded-xl border p-3.5 text-left text-sm transition-colors outline-none focus-visible:ring-3"
+              className="hover:bg-muted focus-visible:ring-ring/50 group flex h-full min-h-11 w-full items-start justify-between gap-3 rounded-xl border p-3.5 text-left text-sm transition-colors outline-none focus-visible:ring-2"
             >
               <span className="text-pretty">{q}</span>
               <ArrowUpRight

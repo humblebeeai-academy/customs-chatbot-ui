@@ -1,6 +1,10 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
 
+/** Side column on wide screens, modal sheet on phones. */
+const sourcePanel = (page: Page) =>
+  page.getByRole('complementary', { name: 'Текст пункта' }).or(page.getByRole('dialog'))
+
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
 async function expectNoViolations(page: Page, label: string) {
@@ -51,7 +55,7 @@ for (const scheme of ['light', 'dark'] as const) {
       .getByRole('button', { name: /^Источник 1:/ })
       .first()
       .click()
-    await expect(page.getByRole('dialog')).toBeVisible()
+    await expect(sourcePanel(page)).toBeVisible()
     await page.waitForTimeout(400) // let the slide-in finish; mid-animation opacity skews contrast
     await expectNoViolations(page, 'source panel')
     await page.keyboard.press('Escape')
@@ -100,8 +104,8 @@ test('keyboard only: sign in by email, ask, open a source, close it', async ({ p
   await expect(mark).toBeVisible()
   await mark.focus()
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('dialog')).toBeVisible()
+  await expect(sourcePanel(page)).toBeVisible()
   await page.keyboard.press('Escape')
-  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(sourcePanel(page)).toBeHidden()
   await expect(mark).toBeFocused()
 })

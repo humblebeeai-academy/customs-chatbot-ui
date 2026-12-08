@@ -76,7 +76,7 @@ export function Sidebar({ onNavigate, onCollapse, collapseRef }: Props) {
           onClick={onNavigate}
           className={({ isActive }) =>
             cn(
-              'hover:bg-muted focus-visible:ring-ring/50 flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 text-sm transition-colors outline-none focus-visible:ring-3',
+              'hover:bg-muted focus-visible:ring-ring/50 flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 text-sm transition-colors outline-none focus-visible:ring-2',
               isActive && 'bg-muted',
             )
           }

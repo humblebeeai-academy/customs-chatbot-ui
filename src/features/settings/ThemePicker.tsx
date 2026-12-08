@@ -21,7 +21,7 @@ export function ThemePicker() {
           <label
             key={value}
             className={cn(
-              'has-focus-visible:ring-ring/50 flex min-h-9 cursor-pointer items-center gap-2 rounded-md px-3 text-sm transition-colors has-focus-visible:ring-3',
+              'has-focus-visible:ring-ring/50 flex min-h-9 cursor-pointer items-center gap-2 rounded-md px-3 text-sm transition-colors has-focus-visible:ring-2',
               theme === value ? 'bg-background shadow-sm' : 'text-muted-foreground hover:text-foreground',
             )}
           >

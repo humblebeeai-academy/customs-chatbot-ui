@@ -19,6 +19,8 @@ type Props = {
   error: unknown
   onRetry: () => void
   onOpenSource: OpenSource
+  /** id of the citation shown in the source panel, highlighted in its answer's list */
+  activeSourceId?: string | null
 }
 
 export function ChatThread({
@@ -29,6 +31,7 @@ export function ChatThread({
   error,
   onRetry,
   onOpenSource,
+  activeSourceId,
 }: Props) {
   const { t } = useTranslation()
   const endRef = useRef<HTMLDivElement>(null)
@@ -71,7 +74,13 @@ export function ChatThread({
   return (
     <div role="log" aria-label={t('nav.history')} className="mx-auto w-full max-w-3xl space-y-6 px-4 py-6">
       {list.map((m) => (
-        <MessageItem key={m.id} message={m} conversationId={conversationId!} onOpenSource={onOpenSource} />
+        <MessageItem
+          key={m.id}
+          message={m}
+          conversationId={conversationId!}
+          onOpenSource={onOpenSource}
+          activeSourceId={activeSourceId}
+        />
       ))}
       {pendingQuestion && <UserMessage text={pendingQuestion} />}
       {pending && <PendingReply stage={stage} />}

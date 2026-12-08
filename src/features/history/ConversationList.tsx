@@ -35,7 +35,7 @@ function Row({ c, onNavigate }: { c: Conversation; onNavigate?: () => void }) {
         onClick={onNavigate}
         className={({ isActive }) =>
           cn(
-            'hover:bg-muted focus-visible:ring-ring/50 flex min-h-9 items-center rounded-md py-1.5 pr-9 pl-2 text-sm outline-none focus-visible:ring-3',
+            'hover:bg-muted focus-visible:ring-ring/50 flex min-h-9 items-center rounded-md py-1.5 pr-9 pl-2 text-sm outline-none focus-visible:ring-2',
             isActive && 'bg-muted font-medium',
           )
         }

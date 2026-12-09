@@ -5,7 +5,7 @@ import type { Citation } from '@/shared/api'
 import { useMediaQuery } from '@/shared/lib/use-media-query'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/shared/ui/sheet'
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from '@/shared/ui/sheet'
 import { formatDate } from '@/shared/lib/format-date'
 import { useScrolled } from '@/shared/lib/use-scrolled'
 import { cn } from '@/shared/lib/utils'
@@ -50,9 +50,26 @@ export function SourcePanel({ source, open, onOpenChange }: Props) {
           e.preventDefault()
           source.trigger?.focus()
         }}
+        showCloseButton={false}
         className="gap-0 p-0 data-[side=right]:w-full"
       >
-        <SourceDetail source={source} Title={SheetTitle} Description={SheetDescription} />
+        <SourceDetail
+          source={source}
+          Title={SheetTitle}
+          Description={SheetDescription}
+          actions={
+            <SheetClose asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={t('source.close')}
+                className="text-muted-foreground"
+              >
+                <X aria-hidden />
+              </Button>
+            </SheetClose>
+          }
+        />
       </SheetContent>
     </Sheet>
   )

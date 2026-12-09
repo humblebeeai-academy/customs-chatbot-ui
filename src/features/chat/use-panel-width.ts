@@ -40,5 +40,10 @@ export function usePanelWidth(hasTable: boolean) {
     else return
     e.preventDefault()
   }
-  return { width, min: MIN, onPointerDown, onKeyDown }
+  /** Double-click on the edge: back to the default width. */
+  const reset = () => {
+    setSaved(null)
+    localStorage.removeItem(KEY)
+  }
+  return { width, min: MIN, onPointerDown, onKeyDown, reset }
 }

@@ -30,7 +30,7 @@ export function CitationMark({ citation, n, onOpen }: { citation: Citation; n: n
       </TooltipTrigger>
       {/* Unmounted at once on close: a tooltip still fading out would take the first Escape meant for the source panel. */}
       {tip && (
-        <TooltipContent side="top" className="max-w-xs">
+        <TooltipContent side="top" className="max-w-xs flex-col items-start gap-0.5">
           <p className="font-medium">{shortPath(p.levels)}</p>
           <p className="line-clamp-2 opacity-80">{p.title}</p>
         </TooltipContent>

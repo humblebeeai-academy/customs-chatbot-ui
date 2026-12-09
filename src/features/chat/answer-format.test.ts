@@ -16,7 +16,7 @@ test('emphasize bolds amounts with units and leaves bare numbers', () => {
     '100 000 000 сумов',
     '10 кг',
   ])
-  expect(bold('в 2025 году, 3 главы')).toEqual(['2025 году'])
+  expect(bold('в 2025 году, 3 главы')).toEqual([])
   expect(emphasize('без чисел')).toEqual([{ text: 'без чисел', bold: false }])
 })
 
@@ -37,4 +37,9 @@ test('answerBlock keeps prose when there is no real list', () => {
     'Важно: это правило. Далее, а, б, в, г.',
   ])
     expect(answerBlock(t).items).toEqual([])
+})
+
+test('emphasize leaves years in dates alone but keeps durations in years', () => {
+  expect(bold('С 1 мая 2025 года нормы: 1000 долларов США')).toEqual(['1000 долларов США'])
+  expect(bold('срок до 3 лет или 2 года')).toEqual(['3 лет', '2 года'])
 })

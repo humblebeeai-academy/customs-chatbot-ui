@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router'
+import { useScrolled } from '@/shared/lib/use-scrolled'
+import { cn } from '@/shared/lib/utils'
 import { useConversations, useCreateConversation } from '@/features/history'
 import { useAsk, useMessages } from './api'
 import { ChatThread } from './components/ChatThread'
@@ -47,11 +49,19 @@ export function ChatPage() {
     ask.mutate({ conversationId: id, question }, { onSettled: markSettled, onError: restore })
   }
 
+  const { scrolled, onScroll } = useScrolled()
   return (
     <div className="relative flex min-h-0 flex-1">
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative flex min-w-0 flex-1 flex-col">
+        <div
+          aria-hidden
+          className={cn(
+            'bg-border pointer-events-none absolute inset-x-0 top-0 z-10 h-px transition-opacity',
+            scrolled ? 'opacity-100' : 'opacity-0',
+          )}
+        />
         <title>{title ? `${title} · ${t('app.name')}` : t('app.name')}</title>
-        <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
+        <div ref={scroller} onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto">
           {empty ? (
             <div className="flex h-full items-center justify-center p-6">
               <Welcome onAsk={(q) => void send(q)} />

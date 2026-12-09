@@ -15,6 +15,7 @@ export function emphasize(text: string): Piece[] {
   let at = 0
   for (const m of text.matchAll(AMOUNT)) {
     const amount = m[0].trimEnd()
+    if (/^\d{4}\s?год/.test(amount)) continue // a year in a date ("1 мая 2025 года"), not an amount
     if (m.index > at) out.push({ text: text.slice(at, m.index), bold: false })
     out.push({ text: amount, bold: true })
     at = m.index + amount.length

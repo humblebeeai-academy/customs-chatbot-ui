@@ -32,6 +32,13 @@ describe('lawPath', () => {
     ).toBe('В целях обеспечения')
   })
 
+  test('drops a level that only repeats the act title', () => {
+    const p = path(
+      'Постановление Кабинета Министров Республики Узбекистан О мерах по дальнейшему совершенствованию > О МЕРАХ ПО ДАЛЬНЕЙШЕМУ СОВЕРШЕНСТВОВАНИЮ > п. 1',
+    )
+    expect(p.levels.map((l) => l.short)).toEqual(['п. 1'])
+  })
+
   test('code paths pass through', () => {
     expect(path('Глава 28. Формы контроля > Статья 193. Осмотр')).toEqual({
       kind: null,

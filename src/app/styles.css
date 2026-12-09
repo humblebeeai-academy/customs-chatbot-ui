@@ -159,3 +159,17 @@
     }
   }
 }
+
+/* Source panel beside the chat: grows from 0 so the chat eases aside instead of jumping. */
+@keyframes panel-in {
+  from {
+    width: 0;
+    opacity: 0;
+  }
+}
+@keyframes panel-out {
+  to {
+    width: 0;
+    opacity: 0;
+  }
+}

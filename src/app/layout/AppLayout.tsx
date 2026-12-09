@@ -49,9 +49,7 @@ export function AppLayout() {
         </Sheet>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header
-            className={cn('flex h-14 shrink-0 items-center gap-2 border-b px-3', !collapsed && 'nav:hidden')}
-          >
+          <header className={cn('flex h-14 shrink-0 items-center gap-2 px-3', !collapsed && 'nav:hidden')}>
             <Button
               variant="ghost"
               size="icon"

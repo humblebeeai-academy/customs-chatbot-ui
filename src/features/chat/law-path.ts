@@ -22,6 +22,12 @@ const ANNEX = /^Приложение\s*(?:№\s*)?(\d+)?\s+к\s/i
 const NUMBERED = /^(.{1,20}?\d[^\s.]*)\.\s/ // "Глава 3. Вывоз ..." -> "Глава 3"
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+/** Letters only, lowercased, first 40: a path level that repeats the act title (often cut or in caps) matches it. */
+const gist = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^а-яёa-z0-9]/g, '')
+    .slice(0, 40)
 
 /** "ПОЛОЖЕНИЕ о порядке" -> "Положение о порядке"; short caps words (ТН ВЭД) and mixed-case text stay as they are. */
 export function tidyCase(text: string): string {
@@ -51,7 +57,8 @@ export function lawPath(c: Pick<Citation, 'act_title' | 'path'>): LawPath {
   const named = rest !== undefined && ACT_NAME.test(rest)
   const title = named ? capitalize(rest.replace(/^«(.*)»$/, '$1')) : c.act_title
   const tail = levels.slice(1)
-  return { kind, title, levels: rest && !named ? [{ short: rest, full: rest }, ...tail] : tail }
+  const all = rest && !named ? [{ short: rest, full: rest }, ...tail] : tail
+  return { kind, title, levels: all.filter((l) => gist(l.full) !== gist(title)) }
 }
 
 /** The last two levels, the parent cut to its number: "Глава 3 › п. 5". */

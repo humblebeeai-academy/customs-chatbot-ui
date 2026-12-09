@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
@@ -36,12 +36,14 @@ export type AskInput = { conversationId: string; question: string }
 async function askStream(
   { conversationId, question }: AskInput,
   onStage: (stage: AskStage) => void,
+  signal: AbortSignal,
 ): Promise<Exchange> {
   const body = await call(
     api.POST('/conversations/{conversationId}/messages/stream', {
       params: { path: { conversationId } },
       body: { question },
       parseAs: 'stream',
+      signal,
     }),
   )
   if (!body) throw new ApiError('backend_error', 0, 'Empty stream')
@@ -60,13 +62,18 @@ async function askStream(
 
 /**
  * Asks in an existing conversation; `stage` is the step the server is on while the question is in flight.
- * The stored question and reply are appended to the cached messages.
+ * The stored question and reply are appended to the cached messages. `stop()` hangs up: the server then
+ * runs no further steps and saves nothing; `stopped()` tells that failure apart from a real error.
  */
 export function useAsk() {
   const queryClient = useQueryClient()
   const [stage, setStage] = useState<AskStage | null>(null)
+  const controller = useRef<AbortController | null>(null)
   const mutation = useMutation({
-    mutationFn: (input: AskInput) => askStream(input, setStage),
+    mutationFn: (input: AskInput) => {
+      controller.current = new AbortController()
+      return askStream(input, setStage, controller.current.signal)
+    },
     onMutate: () => setStage(null),
     onSuccess: async (exchange, { conversationId }) => {
       const key = historyKeys.messages(conversationId)
@@ -78,7 +85,9 @@ export function useAsk() {
       )
     },
   })
-  return { ...mutation, stage }
+  const stop = () => controller.current?.abort()
+  const stopped = () => controller.current?.signal.aborted ?? false
+  return { ...mutation, stage, stop, stopped }
 }
 
 export type FeedbackInput = { messageId: string; rating: Rating; comment?: string }

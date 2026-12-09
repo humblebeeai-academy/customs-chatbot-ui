@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, Outlet } from 'react-router'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
+import { UserAvatar } from './UserAvatar'
 import { Sheet, SheetContent, SheetTitle } from '@/shared/ui/sheet'
 import { TooltipProvider } from '@/shared/ui/tooltip'
 import { Brand } from '@/shared/ui/brand'
@@ -70,6 +71,17 @@ export function AppLayout() {
             <Button asChild variant="ghost" size="icon" className="ml-auto" aria-label={t('nav.newChat')}>
               <Link to="/">
                 <SquarePen aria-hidden />
+              </Link>
+            </Button>
+            <Button
+              asChild
+              variant="ghost"
+              size="icon"
+              className="rounded-full"
+              aria-label={t('nav.settings')}
+            >
+              <Link to="/settings">
+                <UserAvatar />
               </Link>
             </Button>
           </header>

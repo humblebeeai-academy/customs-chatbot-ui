@@ -31,6 +31,8 @@ export const ru = {
     inputLabel: 'Ваш вопрос',
     send: 'Отправить',
     sending: 'Отправляется',
+    stop: 'Остановить ответ',
+    stopped: 'Ответ остановлен',
     charsLeft: 'Осталось символов: {{count}}',
     tooLong: 'Вопрос длиннее {{max}} символов',
     you: 'Вы',

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 import { useNavigate, useParams } from 'react-router'
 import { useScrolled } from '@/shared/lib/use-scrolled'
 import { cn } from '@/shared/lib/utils'
@@ -46,7 +47,18 @@ export function ChatPage() {
       id = created.id
       void navigate(`/c/${id}`)
     }
-    ask.mutate({ conversationId: id, question }, { onSettled: markSettled, onError: restore })
+    ask.mutate(
+      { conversationId: id, question },
+      {
+        onSettled: markSettled,
+        onError: () => {
+          restore()
+          if (!ask.stopped()) return
+          ask.reset() // a stop is not an error: no error card, the question is back in the box
+          toast(t('chat.stopped'))
+        },
+      },
+    )
   }
 
   const { scrolled, onScroll } = useScrolled()
@@ -88,6 +100,14 @@ export function ChatPage() {
             value={draft}
             onChange={setDraft}
             busy={pending}
+            onStop={
+              ask.isPending && here
+                ? () => {
+                    setDraft(ask.variables.question) // this page may not be the one that sent it (new chat)
+                    ask.stop()
+                  }
+                : undefined
+            }
             placeholder={
               list.at(-1)?.status === 'clarification_needed' ? t('chat.replyPlaceholder') : undefined
             }

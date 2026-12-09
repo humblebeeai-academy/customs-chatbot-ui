@@ -6,12 +6,12 @@ import { useUser } from '@/features/auth'
 import { ConversationList } from '@/features/history'
 import { legalPath } from '@/features/legal'
 import { cn } from '@/shared/lib/utils'
-import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar'
 import { Brand } from '@/shared/ui/brand'
 import { useTheme } from '@/shared/theme/use-theme'
 import { Button } from '@/shared/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
 import { PanelButton } from './PanelButton'
+import { UserAvatar } from './UserAvatar'
 
 /** Quick light/dark switch; the full choice (with "as the system") is in Settings. */
 function ThemeToggle() {
@@ -81,12 +81,7 @@ export function Sidebar({ onNavigate, onCollapse, collapseRef }: Props) {
             )
           }
         >
-          <Avatar className="size-7">
-            {me.avatar_url && <AvatarImage src={me.avatar_url} alt="" />}
-            <AvatarFallback className="bg-brand-muted text-brand text-xs font-medium">
-              {(me.name ?? me.email).charAt(0).toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
+          <UserAvatar />
           <span className="min-w-0 flex-1 leading-tight">
             <span className="block truncate">{me.name ?? me.email}</span>
             {me.name && <span className="text-muted-foreground block truncate text-xs">{me.email}</span>}

@@ -25,6 +25,18 @@ test('ask a question and get a cited answer (mock API)', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
+test('stop button cancels the answer and puts the question back', async ({ page }) => {
+  await signIn(page)
+  const box = page.getByRole('textbox', { name: 'Ваш вопрос' })
+  const question = 'Как выбрать или изменить таможенный режим?'
+  await box.fill(question)
+  await box.press('Enter')
+  await page.getByRole('button', { name: 'Остановить ответ' }).click()
+  await expect(page.getByText('Ответ остановлен')).toBeVisible()
+  await expect(box).toHaveValue(question)
+  await expect(page.getByText('Ответ из документов')).toBeHidden()
+})
+
 test('keyboard: skip link is the first stop and moves focus to the main area', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile', 'no hardware keyboard')
   await signIn(page)

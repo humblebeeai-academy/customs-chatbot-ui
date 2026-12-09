@@ -1,6 +1,7 @@
 import createClient, { type Middleware } from 'openapi-fetch'
 import { env } from '@/shared/config/env'
 import { ApiError, toApiError } from './errors'
+import { sealedFetch } from './seal'
 import type { paths } from './schema'
 
 const UNSAFE = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
@@ -21,7 +22,8 @@ const csrf: Middleware = {
 export const api = createClient<paths>({
   baseUrl: env.apiBaseUrl,
   credentials: 'include',
-  fetch: (request) => globalThis.fetch(request), // late lookup so mock servers that patch fetch still apply
+  // late lookup so mock servers that patch fetch still apply; sealed when the build pins a server key
+  fetch: env.sealPublicKey ? sealedFetch(env.sealPublicKey) : (request) => globalThis.fetch(request),
 })
 api.use(csrf)
 

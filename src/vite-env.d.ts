@@ -4,4 +4,5 @@ interface ImportMetaEnv {
   readonly VITE_API_BASE_URL?: string
   readonly VITE_USE_MOCKS?: 'true' | 'false'
   readonly VITE_CONTACT_EMAIL?: string
+  readonly VITE_SEAL_PUBLIC_KEY?: string
 }

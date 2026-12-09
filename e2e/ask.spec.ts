@@ -7,9 +7,10 @@ async function signIn(page: Page) {
 }
 
 test('ask a question and get a cited answer (mock API)', async ({ page }) => {
-  await signIn(page) // the signed-out GET /me answers 401, which the browser logs; collect errors after it
   const errors: string[] = []
-  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+  // the signed-out GET /me answers 401, which the browser logs; anything else (a CSP block too) fails
+  page.on('console', (m) => m.type() === 'error' && !m.text().includes('401') && errors.push(m.text()))
+  await signIn(page)
   const box = page.getByRole('textbox', { name: 'Ваш вопрос' })
   await box.fill('Как выбрать или изменить таможенный режим?')
   await box.press('Enter')

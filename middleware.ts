@@ -10,6 +10,9 @@ export default async function middleware(request: Request): Promise<Response> {
   const headers = new Headers(request.headers)
   headers.set('ngrok-skip-browser-warning', '1')
   headers.delete('host')
+  // the backend trusts only these two from us (app/api/gate.py); set here, so a caller's own values are overwritten
+  headers.set('X-Proxy-Secret', process.env.PROXY_SECRET ?? '')
+  headers.set('X-Client-IP', request.headers.get('x-real-ip') ?? '')
   const hasBody = request.method !== 'GET' && request.method !== 'HEAD'
   return fetch(BACKEND + url.pathname + url.search, {
     method: request.method,
